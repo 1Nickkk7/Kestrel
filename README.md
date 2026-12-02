@@ -23,27 +23,6 @@ fez — sempre dentro do nível de permissão escolhido.
   provedor padrão (NVIDIA): `NVIDIA_API_KEY`.
 - `git` para as ferramentas de repositório (opcionais em outros fluxos).
 
-### Fonte (recomendada: Geist Mono)
-
-O Kestrel é uma aplicação de terminal: a fonte é escolhida pelo **emulador de
-terminal**, não pelo app. A Inter não tem variante monoespelhada oficial e
-quebra o alinhamento da interface; por isso a recomendação é a **Geist Mono**,
-livre e visualmente próxima:
-
-```bash
-scripts/instalar_fonte_geist_mono.sh
-```
-
-Depois aponte o terminal para ela. No `foot`, por exemplo:
-
-```ini
-# ~/.config/foot/foot.ini
-font=Geist Mono:size=9
-```
-
-O Kestrel usa a métrica real da fonte para posicionar o Pip em 6×2; depois de
-trocar a fonte, reabra o terminal para a nova métrica valer.
-
 ## Instalação
 
 ```bash
@@ -206,7 +185,7 @@ removendo um Comp: remoção é sempre sua, pelo `/person remove`.
 KESTREL_SKIN=mono kestrel  força uma skin só nesta sessão
 ```
 
-Prontas: `mono` (padrão: **preto/branco**, no estilo Claude Code), `kestrel`
+Prontas: `mono` (padrão: **preto/branco**, `kestrel`
 (cinza escuro) e `daylight` (claro). O `/skin` relê o diretório a cada uso,
 então skins criadas durante a sessão passam a valer na hora. Skins próprias ficam em
 `~/.config/kestrel/skins/<nome>.toml` e usam chaves de cor em `#rrggbb`
@@ -221,53 +200,6 @@ Os comandos são em inglês e **todos aceitam apelido em português** (`/modelo`
 `/processos`, `/retomar`, `/historico`), então quem digita em português não
 perde o hábito.
 
-## Pip
-
-O mascote é a **imagem original do Pip** (`assets/pip.png`, cópia fiel de
-`/home/nick/Assets/Pip/pip.png`, conferida por sha256). Não existe textura
-intermediária nem script de geração: o PNG é embutido no binário e renderizado
-pelo `ratatui-image`.
-
-O espaço reservado é fixo: **6 colunas × 2 linhas**. O PNG é recortado na caixa
-opaca, redimensionado para a resolução de pixels dessa área e só então movido
-dentro dela. Assim o Pip **nunca passa de duas linhas** e não cobre a conversa.
-
-A renderização usa o `ratatui-image` com o **protocolo gráfico do terminal**
-(Sixel, Kitty ou iTerm2) e só cai para halfblocks quando o terminal não oferece
-nenhum. O PNG é redimensionado uma única vez para a resolução de pixels de 6×2 e
-o quadro é codificado já nessa resolução, sem um segundo resize. A moldura é
-opaca na cor do aplicativo, o que evita “rastro”/duplicação ao animar. A arte
-continua geométrica: a massa branca do gato com a tinta (contorno e olhos)
-vazada; os buracos dos olhos são pintados com a cor de fundo da aplicação, então
-não ficam brancos em terminal claro.
-
-O ciclo tem 96 quadros a ~40 ms (~3,8 s) e é determinístico: repouso
-respirando (e piscando), passeio leve para a esquerda, pausa, passeio para a
-direita e repouso de novo. Cada quadro move no máximo **1 pixel**, então o
-deslocamento é contínuo. A moldura é **composta sobre a cor de fundo do tema**
-(alfa pré-multiplicado), sem pixels transparentes sobrando — transparência na
-moldura virava um bloco branco em alguns protocolos gráficos. Trocar de skin
-recodifica os quadros para que a moldura acompanhe a nova cor.
-
-Na v0.9.6 a animação foi reconstruída: quadros a 40 ms, passos de 1 pixel,
-piscada só em repouso e animação restrita à recepção (numa conversa longa o Pip
-não é desenhado e não força redesenhos). A piscada fecha o olho com uma
-pálpebra escura (tinta amostrada do contorno) — preencher com o pelo deixava
-um bloco branco no rosto branco. A área do Pip recebe o fundo do tema antes do
-protocolo gráfico, eliminando a faixa clara que o `clear_area` do Sixel podia
-deixar. A rolagem também ganhou cadência de 60 fps enquanto o alvo está em
-movimento e os giros da roda acumulam no alvo, sem “travar” em posições
-intermediárias.
-
-A partir da v0.5.0, o Pip **não fica mais no rodapé** nem no assistente. Ele
-aparece somente na **recepção de nova sessão**, no chat, junto de instruções
-curtas. Ao enviar a primeira mensagem, o Pip e as instruções somem juntos e a
-conversa segue limpa.
-
-Durante o turno, o trabalho aparece em dois lugares discretos: o **spinner** no
-campo de mensagem e o **estado** no rodapé (com o indicador de atividade fixo,
-sem piscar). Não existe mais estrela de progresso no chat.
-
 Limitações documentadas:
 
 - terminais sem cor verdadeira aproximam as cores;
@@ -276,28 +208,6 @@ Limitações documentadas:
 - o fundo do aplicativo é **preto** e o acento é branco, no estilo Claude Code
   (a skin `daylight` mantém um tema claro separado); a conversa não usa caixa, e
   apenas o campo de mensagem e os modais têm cantos arredondados.
-
-## Ícone do Kestrel
-
-A partir da v0.9.6 o cabeçalho **não exibe mais o ícone** no canto superior
-esquerdo: ele começa direto em `Kestrel v0.9.6`. Os arquivos de imagem
-continuam no repositório como material de marca, mas não são carregados nem
-codificados na inicialização.
-
-## Contexto no rodapé
-
-O rodapé inferior mostra o **contexto real do modelo**, não a soma de tokens da
-sessão: usado/total e percentual, sem barrinhas — só o texto. Exemplo:
-
-```text
-contexto 390.000/1.000.000 (39%)
-```
-
-O rodapé e o cabeçalho são **discretos**: estado e contexto em texto apagado,
-indicador de atividade em um único círculo (discreto quando ocioso, branco ao
-concluir e piscando devagar durante o trabalho), processos ativos só como
-`⚙ N`, modelo e Comp no cabeçalho sem destaque. Tokens acumulados continuam
-disponíveis em `/cost`.
 
 ## Raciocínio do modelo (`/thinking`)
 
@@ -513,6 +423,3 @@ cargo clippy --all-targets --all-features -- -D warnings
 cargo test
 cargo build --release
 ```
-
-O PNG do Pip é embutido no binário em tempo de compilação. Se `assets/pip.png`
-mudar, basta recompilar — não há textura gerada nem passo extra.
